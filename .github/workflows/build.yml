@@ -1,4 +1,3 @@
-
 name: Build LENSORA APK
 
 on:
@@ -31,6 +30,21 @@ jobs:
           . .venv/bin/activate
           pip install --upgrade pip setuptools wheel
           pip install buildozer cython
+
+      - name: Prepare Android SDK
+        run: |
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK/cmdline-tools"
+          cd "$SDK/cmdline-tools"
+          curl -L -o tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q tools.zip
+          mkdir -p "$SDK/tools/bin"
+          ln -sf "$SDK/cmdline-tools/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --licenses
+          "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Build APK
         run: |
